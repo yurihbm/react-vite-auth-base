@@ -107,6 +107,33 @@ describe("Select", () => {
 			expect(getByRole("listbox")).not.toBeNull();
 		});
 
+		test("describes the trigger with the message", () => {
+			const { getByRole, getByText } = render(
+				<Select
+					options={FRUITS}
+					value={null}
+					onChange={() => {}}
+					message="Pick one"
+				/>,
+			);
+
+			const describedBy =
+				getByRole("combobox").getAttribute("aria-describedby");
+
+			expect(describedBy).toBe(getByText("Pick one").id);
+		});
+
+		test("reserves the message space, hidden from assistive technology, when there is no message", () => {
+			const { container, getByRole } = render(
+				<Select options={FRUITS} value={null} onChange={() => {}} />,
+			);
+
+			const slot = container.querySelector("p");
+
+			expect(slot?.getAttribute("aria-hidden")).toBe("true");
+			expect(getByRole("combobox").getAttribute("aria-describedby")).toBeNull();
+		});
+
 		test("selects an option and closes", () => {
 			const onChange = vi.fn();
 

@@ -94,6 +94,7 @@ export function Select(props: SelectProps) {
 	const [query, setQuery] = useState("");
 	const labelId = useId();
 	const listboxId = useId();
+	const messageId = useId();
 
 	const { filtered } = useFilteredOptions({ options, query, onSearch });
 
@@ -183,12 +184,16 @@ export function Select(props: SelectProps) {
 			<button
 				ref={triggerRef}
 				type="button"
+				// Safari excludes buttons from Tab order by default ("Full
+				// Keyboard Access" off); an explicit tabIndex overrides that.
+				tabIndex={0}
 				role="combobox"
 				aria-haspopup="listbox"
 				aria-expanded={open}
 				aria-controls={listboxId}
 				aria-labelledby={label ? labelId : undefined}
 				aria-invalid={isError || undefined}
+				aria-describedby={message ? messageId : undefined}
 				disabled={disabled}
 				onClick={toggle}
 				onKeyDown={handleTriggerKeyDown}
@@ -248,11 +253,13 @@ export function Select(props: SelectProps) {
 				</Portal>
 			)}
 
-			{message && (
-				<p className={messageSlot({ isError, className: classNames?.message })}>
-					{message}
-				</p>
-			)}
+			<p
+				id={messageId}
+				aria-hidden={message ? false : true}
+				className={messageSlot({ isError, className: classNames?.message })}
+			>
+				{message}
+			</p>
 		</div>
 	);
 }
