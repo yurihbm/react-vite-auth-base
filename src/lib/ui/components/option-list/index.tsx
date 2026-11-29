@@ -16,6 +16,11 @@ export interface OptionListProps extends OptionListVariants {
 	/** Index of the keyboard-highlighted option, or -1 for none. */
 	activeIndex: number;
 	onSelect: (option: SelectOption) => void;
+	/**
+	 * Moves the highlight to the hovered option. Omit to disable hover
+	 * highlighting.
+	 */
+	onOptionHover?: (index: number) => void;
 	/** Message shown when there are no options. */
 	emptyMessage?: string;
 	/** Renders a checkbox per row and keeps the list open on select. */
@@ -41,6 +46,7 @@ export function OptionList({
 	getIsSelected,
 	activeIndex,
 	onSelect,
+	onOptionHover,
 	emptyMessage = "No options found",
 	multi = false,
 	size = "md",
@@ -117,6 +123,7 @@ export function OptionList({
 									onSelect(item);
 								}
 							}}
+							onMouseEnter={() => onOptionHover?.(virtualRow.index)}
 							className={optionSlot({ size, className: classNames?.option })}
 							style={{
 								position: "absolute",

@@ -101,6 +101,24 @@ describe("OptionList", () => {
 		expect(onSelect).not.toHaveBeenCalled();
 	});
 
+	test("calls onOptionHover with the option's index on mouse enter", () => {
+		const onOptionHover = vi.fn();
+
+		const { getByText } = render(
+			<OptionList
+				options={OPTIONS}
+				activeIndex={-1}
+				getIsSelected={() => false}
+				onSelect={() => {}}
+				onOptionHover={onOptionHover}
+			/>,
+		);
+
+		fireEvent.mouseEnter(getByText("Banana"));
+
+		expect(onOptionHover).toHaveBeenCalledWith(1);
+	});
+
 	test("renders checkboxes in multi mode", () => {
 		const { container } = render(
 			<OptionList
