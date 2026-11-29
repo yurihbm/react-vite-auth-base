@@ -85,6 +85,28 @@ describe("Select", () => {
 			expect(getByText("Apple")).not.toBeNull();
 		});
 
+		test("renders the panel in a portal outside the component root", () => {
+			const { container, getByRole } = render(
+				<Select options={FRUITS} value={null} onChange={() => {}} />,
+			);
+
+			fireEvent.click(getByRole("combobox"));
+
+			expect(container.contains(getByRole("listbox"))).toBe(false);
+			expect(document.body.contains(getByRole("listbox"))).toBe(true);
+		});
+
+		test("stays open when clicking inside the portaled panel", () => {
+			const { getByRole } = render(
+				<Select options={FRUITS} value={null} onChange={() => {}} />,
+			);
+
+			fireEvent.click(getByRole("combobox"));
+			fireEvent.pointerDown(getByRole("textbox"));
+
+			expect(getByRole("listbox")).not.toBeNull();
+		});
+
 		test("selects an option and closes", () => {
 			const onChange = vi.fn();
 

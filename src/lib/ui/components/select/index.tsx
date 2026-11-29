@@ -5,6 +5,7 @@ import { CaretDownIcon } from "@phosphor-icons/react";
 import { useId, useState } from "react";
 
 import { OptionList } from "@lib/ui/components/option-list";
+import { Portal } from "@lib/ui/components/portal";
 import { useCombobox } from "@lib/ui/hooks/use-combobox";
 import { useFilteredOptions } from "@lib/ui/hooks/use-filtered-options";
 
@@ -115,10 +116,13 @@ export function Select(props: SelectProps) {
 	const {
 		open,
 		activeIndex,
-		rootRef,
+		triggerRef,
+		panelRef,
+		panelStyle,
 		searchRef,
 		toggle,
 		selectOption,
+		handleOptionHover,
 		handleTriggerKeyDown,
 		handleSearchKeyDown,
 	} = useCombobox({
@@ -167,7 +171,7 @@ export function Select(props: SelectProps) {
 	}
 
 	return (
-		<div ref={rootRef} className={root({ className: classNames?.root })}>
+		<div className={root({ className: classNames?.root })}>
 			{label && (
 				<span
 					id={labelId}
@@ -177,6 +181,7 @@ export function Select(props: SelectProps) {
 				</span>
 			)}
 			<button
+				ref={triggerRef}
 				type="button"
 				role="combobox"
 				aria-haspopup="listbox"
@@ -203,35 +208,44 @@ export function Select(props: SelectProps) {
 			</button>
 
 			{open && (
-				<div className={panel({ className: classNames?.panel })}>
+				<Portal>
 					<div
-						className={searchWrapper({ className: classNames?.searchWrapper })}
+						ref={panelRef}
+						style={panelStyle}
+						className={panel({ className: classNames?.panel })}
 					>
-						<input
-							ref={searchRef}
-							type="text"
-							value={query}
-							placeholder={searchPlaceholder}
-							aria-controls={listboxId}
-							aria-activedescendant={activeOptionId}
-							onChange={(event) => setQuery(event.target.value)}
-							onKeyDown={handleSearchKeyDown}
-							className={searchInput({ className: classNames?.searchInput })}
+						<div
+							className={searchWrapper({
+								className: classNames?.searchWrapper,
+							})}
+						>
+							<input
+								ref={searchRef}
+								type="text"
+								value={query}
+								placeholder={searchPlaceholder}
+								aria-controls={listboxId}
+								aria-activedescendant={activeOptionId}
+								onChange={(event) => setQuery(event.target.value)}
+								onKeyDown={handleSearchKeyDown}
+								className={searchInput({ className: classNames?.searchInput })}
+							/>
+						</div>
+						<OptionList
+							multi={multiValue !== null}
+							id={listboxId}
+							options={filtered}
+							// The option list has no lg size; lg triggers use md options.
+							size={size === "lg" ? "md" : size}
+							activeIndex={activeIndex}
+							getIsSelected={getIsSelected}
+							onSelect={selectOption}
+							onOptionHover={handleOptionHover}
+							getOptionId={getOptionId}
+							emptyMessage={emptyMessage}
 						/>
 					</div>
-					<OptionList
-						multi={multiValue !== null}
-						id={listboxId}
-						options={filtered}
-						// The option list has no lg size; lg triggers use md options.
-						size={size === "lg" ? "md" : size}
-						activeIndex={activeIndex}
-						getIsSelected={getIsSelected}
-						onSelect={selectOption}
-						getOptionId={getOptionId}
-						emptyMessage={emptyMessage}
-					/>
-				</div>
+				</Portal>
 			)}
 
 			{message && (

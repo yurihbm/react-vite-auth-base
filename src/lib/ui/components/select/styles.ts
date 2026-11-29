@@ -19,8 +19,8 @@ const styles = tv({
 			"data-[open=true]:rotate-180",
 		],
 		panel: [
-			"absolute top-full left-0 z-40 mt-1 w-full overflow-hidden rounded-surface",
-			"border border-border bg-background-muted shadow-overlay",
+			"z-40 overflow-hidden rounded-surface border border-border",
+			"bg-background-muted shadow-overlay",
 		],
 		searchWrapper: ["border-b border-border p-2"],
 		searchInput: [
