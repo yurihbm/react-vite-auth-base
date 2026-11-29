@@ -1,6 +1,12 @@
 import type { SelectOption } from "@lib/ui/components/option-list/types";
 
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import {
+	act,
+	cleanup,
+	fireEvent,
+	render,
+	renderHook,
+} from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { useCombobox } from ".";
@@ -318,5 +324,21 @@ describe("useCombobox", () => {
 		fireEvent.keyDown(getByLabelText("Search"), { key: "Escape" });
 
 		expect(document.activeElement).toBe(getByText("Open"));
+	});
+
+	test("opens without a mounted trigger, leaving the panel position unset", () => {
+		const { result } = renderHook(() =>
+			useCombobox({
+				options: OPTIONS,
+				onSelect: () => {},
+				closeOnSelect: true,
+				onQueryReset: () => {},
+			}),
+		);
+
+		act(() => result.current.openDropdown());
+
+		expect(result.current.open).toBe(true);
+		expect(result.current.panelStyle).toEqual({});
 	});
 });
