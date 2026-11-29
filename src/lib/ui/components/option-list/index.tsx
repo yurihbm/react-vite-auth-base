@@ -141,7 +141,10 @@ export function OptionList({
 									tabIndex={-1}
 									aria-hidden="true"
 									size="sm"
-									classNames={{ control: "pointer-events-none" }}
+									classNames={{
+										control: "pointer-events-none",
+										message: "hidden",
+									}}
 								/>
 							)}
 							<span className="truncate">{item.label}</span>

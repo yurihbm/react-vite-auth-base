@@ -33,6 +33,11 @@ exports[`Switch > renders correctly 1`] = `
         Dark mode
       </label>
     </div>
+    <p
+      aria-hidden="true"
+      class="min-h-4 text-xs text-foreground-muted"
+      id="_r_1_"
+    />
   </div>
 </div>
 `;

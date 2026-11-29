@@ -68,6 +68,15 @@ describe("Checkbox", () => {
 		expect(getByText("Required").className).toContain("text-danger");
 	});
 
+	test("reserves the message space, hidden from assistive technology, when there is no message", () => {
+		const { container, getByLabelText } = render(<Checkbox label="Agree" />);
+
+		expect(container.querySelector("p")?.getAttribute("aria-hidden")).toBe(
+			"true",
+		);
+		expect(getByLabelText("Agree").getAttribute("aria-describedby")).toBeNull();
+	});
+
 	test("forwards ref to the input element", () => {
 		const ref = createRef<HTMLInputElement>();
 

@@ -120,14 +120,13 @@ export function Checkbox({
 					</label>
 				)}
 			</div>
-			{message && (
-				<p
-					id={messageId}
-					className={messageSlot({ isError, className: classNames?.message })}
-				>
-					{message}
-				</p>
-			)}
+			<p
+				id={messageId}
+				aria-hidden={message ? false : true}
+				className={messageSlot({ isError, className: classNames?.message })}
+			>
+				{message}
+			</p>
 		</div>
 	);
 }
