@@ -3,7 +3,7 @@
 exports[`RadioGroup > renders correctly 1`] = `
 <div>
   <fieldset
-    class="m-0 border-0 p-0 flex flex-col gap-2"
+    class="m-0 flex flex-col gap-1 border-0 p-0"
   >
     <legend
       class="mb-1 text-sm font-medium text-foreground"
@@ -11,94 +11,98 @@ exports[`RadioGroup > renders correctly 1`] = `
       Choose one
     </legend>
     <div
-      class="group flex items-center gap-2"
+      class="flex flex-col gap-2"
     >
-      <span
-        class="relative flex min-h-11 min-w-11 shrink-0 items-center justify-center size-5"
+      <div
+        class="group flex items-center gap-2"
       >
-        <input
-          aria-invalid="false"
-          class="peer absolute inset-0 z-10 m-0 cursor-pointer opacity-0 disabled:cursor-not-allowed"
-          id="_r_0_-0"
-          name="example"
-          type="radio"
-          value="a"
-        />
         <span
-          aria-hidden="true"
-          class="flex items-center justify-center rounded-full border border-border-control bg-background-muted transition-colors duration-200 peer-checked:border-primary peer-checked:bg-primary/10 size-5"
+          class="relative flex min-h-11 min-w-11 shrink-0 items-center justify-center size-5"
         >
-          <span
-            class="rounded-full bg-primary opacity-0 transition-opacity peer-checked:opacity-100 size-2.5"
+          <input
+            aria-invalid="false"
+            class="peer absolute inset-0 z-10 m-0 cursor-pointer opacity-0 disabled:cursor-not-allowed"
+            id="_r_0_-0"
+            name="example"
+            type="radio"
+            value="a"
           />
+          <span
+            aria-hidden="true"
+            class="flex items-center justify-center rounded-full border border-border-control bg-background-muted transition-colors duration-200 peer-checked:border-primary peer-checked:bg-primary/10 size-5"
+          >
+            <span
+              class="rounded-full bg-primary opacity-0 transition-opacity peer-checked:opacity-100 size-2.5"
+            />
+          </span>
         </span>
-      </span>
-      <label
-        class="cursor-pointer text-sm text-foreground select-none group-has-[:disabled]:cursor-not-allowed group-has-[:disabled]:opacity-60"
-        for="_r_0_-0"
+        <label
+          class="cursor-pointer text-sm text-foreground select-none group-has-[:disabled]:cursor-not-allowed group-has-[:disabled]:opacity-60"
+          for="_r_0_-0"
+        >
+          Option A
+        </label>
+      </div>
+      <div
+        class="group flex items-center gap-2"
       >
-        Option A
-      </label>
-    </div>
-    <div
-      class="group flex items-center gap-2"
-    >
-      <span
-        class="relative flex min-h-11 min-w-11 shrink-0 items-center justify-center size-5"
-      >
-        <input
-          aria-invalid="false"
-          class="peer absolute inset-0 z-10 m-0 cursor-pointer opacity-0 disabled:cursor-not-allowed"
-          id="_r_0_-1"
-          name="example"
-          type="radio"
-          value="b"
-        />
         <span
-          aria-hidden="true"
-          class="flex items-center justify-center rounded-full border border-border-control bg-background-muted transition-colors duration-200 peer-checked:border-primary peer-checked:bg-primary/10 size-5"
+          class="relative flex min-h-11 min-w-11 shrink-0 items-center justify-center size-5"
         >
-          <span
-            class="rounded-full bg-primary opacity-0 transition-opacity peer-checked:opacity-100 size-2.5"
+          <input
+            aria-invalid="false"
+            class="peer absolute inset-0 z-10 m-0 cursor-pointer opacity-0 disabled:cursor-not-allowed"
+            id="_r_0_-1"
+            name="example"
+            type="radio"
+            value="b"
           />
+          <span
+            aria-hidden="true"
+            class="flex items-center justify-center rounded-full border border-border-control bg-background-muted transition-colors duration-200 peer-checked:border-primary peer-checked:bg-primary/10 size-5"
+          >
+            <span
+              class="rounded-full bg-primary opacity-0 transition-opacity peer-checked:opacity-100 size-2.5"
+            />
+          </span>
         </span>
-      </span>
-      <label
-        class="cursor-pointer text-sm text-foreground select-none group-has-[:disabled]:cursor-not-allowed group-has-[:disabled]:opacity-60"
-        for="_r_0_-1"
+        <label
+          class="cursor-pointer text-sm text-foreground select-none group-has-[:disabled]:cursor-not-allowed group-has-[:disabled]:opacity-60"
+          for="_r_0_-1"
+        >
+          Option B
+        </label>
+      </div>
+      <div
+        class="group flex items-center gap-2"
       >
-        Option B
-      </label>
-    </div>
-    <div
-      class="group flex items-center gap-2"
-    >
-      <span
-        class="relative flex min-h-11 min-w-11 shrink-0 items-center justify-center size-5"
-      >
-        <input
-          aria-invalid="false"
-          class="peer absolute inset-0 z-10 m-0 cursor-pointer opacity-0 disabled:cursor-not-allowed"
-          id="_r_0_-2"
-          name="example"
-          type="radio"
-          value="c"
-        />
         <span
-          aria-hidden="true"
-          class="flex items-center justify-center rounded-full border border-border-control bg-background-muted transition-colors duration-200 peer-checked:border-primary peer-checked:bg-primary/10 size-5"
+          class="relative flex min-h-11 min-w-11 shrink-0 items-center justify-center size-5"
         >
-          <span
-            class="rounded-full bg-primary opacity-0 transition-opacity peer-checked:opacity-100 size-2.5"
+          <input
+            aria-invalid="false"
+            class="peer absolute inset-0 z-10 m-0 cursor-pointer opacity-0 disabled:cursor-not-allowed"
+            id="_r_0_-2"
+            name="example"
+            type="radio"
+            value="c"
           />
+          <span
+            aria-hidden="true"
+            class="flex items-center justify-center rounded-full border border-border-control bg-background-muted transition-colors duration-200 peer-checked:border-primary peer-checked:bg-primary/10 size-5"
+          >
+            <span
+              class="rounded-full bg-primary opacity-0 transition-opacity peer-checked:opacity-100 size-2.5"
+            />
+          </span>
         </span>
-      </span>
-      <label
-        class="cursor-pointer text-sm text-foreground select-none group-has-[:disabled]:cursor-not-allowed group-has-[:disabled]:opacity-60"
-        for="_r_0_-2"
-      >
-        Option C
-      </label>
+        <label
+          class="cursor-pointer text-sm text-foreground select-none group-has-[:disabled]:cursor-not-allowed group-has-[:disabled]:opacity-60"
+          for="_r_0_-2"
+        >
+          Option C
+        </label>
+      </div>
     </div>
     <p
       aria-hidden="true"

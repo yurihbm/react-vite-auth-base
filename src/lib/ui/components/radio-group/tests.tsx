@@ -97,6 +97,33 @@ describe("RadioGroup", () => {
 		expect(getByText("Please select an option")).toBeTruthy();
 	});
 
+	test.each([
+		["vertical", "flex-col"],
+		["horizontal", "flex-row"],
+	] as const)(
+		"keeps the message below the %s items, outside their layout",
+		(orientation, layoutClass) => {
+			const { getByRole, getAllByRole } = render(
+				<RadioGroup
+					name="example"
+					items={defaultItems}
+					orientation={orientation}
+				/>,
+			);
+
+			const group = getByRole("group");
+			const message = group.querySelector(":scope > p");
+			const items = message?.previousElementSibling;
+
+			expect(group.className).toContain("flex-col");
+			expect(group.className).toContain("gap-1");
+			expect(items?.className).toContain(layoutClass);
+			for (const radio of getAllByRole("radio")) {
+				expect(items?.contains(radio)).toBe(true);
+			}
+		},
+	);
+
 	test("controlled value determines which radio is checked", () => {
 		const { getByLabelText } = render(
 			<RadioGroup
