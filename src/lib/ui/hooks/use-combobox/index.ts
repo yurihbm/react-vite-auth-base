@@ -1,7 +1,13 @@
 import type { SelectOption } from "@lib/ui/components/option-list/types";
-import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
+import type {
+	CSSProperties,
+	KeyboardEvent as ReactKeyboardEvent,
+	RefObject,
+} from "react";
 
 import { useEffect, useRef, useState } from "react";
+
+import { computeFloatingPosition } from "@lib/ui/utils/compute-floating-position";
 
 export interface UseComboboxParams {
 	/** The currently visible (filtered) options. */
@@ -18,14 +24,27 @@ export interface UseComboboxParams {
 export interface UseComboboxResult {
 	open: boolean;
 	activeIndex: number;
-	rootRef: RefObject<HTMLDivElement | null>;
+	triggerRef: RefObject<HTMLButtonElement | null>;
+	panelRef: RefObject<HTMLDivElement | null>;
+	panelStyle: CSSProperties;
 	searchRef: RefObject<HTMLInputElement | null>;
 	openDropdown: () => void;
 	close: () => void;
 	toggle: () => void;
 	selectOption: (option: SelectOption) => void;
+	/** Moves the keyboard highlight to the hovered option, ignoring disabled ones. */
+	handleOptionHover: (index: number) => void;
 	handleTriggerKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => void;
 	handleSearchKeyDown: (event: ReactKeyboardEvent<HTMLInputElement>) => void;
+}
+
+// The panel is portaled to document.body, so its position is computed from the
+// trigger's viewport rect instead of relying on normal document flow.
+function computePanelPosition(
+	trigger: HTMLElement,
+	panel: HTMLElement | null,
+): CSSProperties {
+	return computeFloatingPosition(trigger, panel, { matchTriggerWidth: true });
 }
 
 function findNextEnabled(
@@ -66,7 +85,9 @@ export function useCombobox({
 	const [open, setOpen] = useState(false);
 	const [activeIndex, setActiveIndex] = useState(-1);
 	const [optionCount, setOptionCount] = useState(options.length);
-	const rootRef = useRef<HTMLDivElement>(null);
+	const [panelStyle, setPanelStyle] = useState<CSSProperties>({});
+	const triggerRef = useRef<HTMLButtonElement>(null);
+	const panelRef = useRef<HTMLDivElement>(null);
 	const searchRef = useRef<HTMLInputElement>(null);
 	const onQueryResetRef = useRef(onQueryReset);
 
@@ -88,11 +109,20 @@ export function useCombobox({
 		setOpen(false);
 		setActiveIndex(-1);
 		onQueryResetRef.current();
+
+		// The search input unmounts with the panel, which would otherwise drop
+		// focus to document.body, out of reach of ancestors (e.g. a Dialog).
+		triggerRef.current?.focus();
 	}
 
 	function openDropdown() {
 		if (disabled) {
 			return;
+		}
+
+		// Initial estimate before the panel is in the DOM; refined by the effect below.
+		if (triggerRef.current) {
+			setPanelStyle(computePanelPosition(triggerRef.current, null));
 		}
 
 		setOpen(true);
@@ -105,6 +135,14 @@ export function useCombobox({
 		} else {
 			openDropdown();
 		}
+	}
+
+	function handleOptionHover(index: number) {
+		if (options[index]?.disabled) {
+			return;
+		}
+
+		setActiveIndex(index);
 	}
 
 	function selectOption(option: SelectOption) {
@@ -126,14 +164,20 @@ export function useCombobox({
 		}
 	}, [open]);
 
-	// Dismiss when clicking outside the combobox.
+	// Dismiss when clicking outside the combobox. The panel is portaled to
+	// document.body, so it must be checked separately from the trigger.
 	useEffect(() => {
 		if (!open) {
 			return;
 		}
 
 		function handlePointerDown(event: PointerEvent) {
-			if (!rootRef.current?.contains(event.target as Node)) {
+			const target = event.target as Node;
+
+			if (
+				!triggerRef.current?.contains(target) &&
+				!panelRef.current?.contains(target)
+			) {
 				setOpen(false);
 				setActiveIndex(-1);
 				onQueryResetRef.current();
@@ -144,6 +188,31 @@ export function useCombobox({
 
 		return () => {
 			document.removeEventListener("pointerdown", handlePointerDown);
+		};
+	}, [open]);
+
+	// Recompute the panel position once it renders (for accurate flipping, once
+	// its real height is known) and keep it up-to-date on scroll or resize.
+	useEffect(() => {
+		if (!open) {
+			return;
+		}
+
+		function recompute() {
+			if (triggerRef.current) {
+				setPanelStyle(
+					computePanelPosition(triggerRef.current, panelRef.current),
+				);
+			}
+		}
+
+		recompute();
+		window.addEventListener("scroll", recompute, true);
+		window.addEventListener("resize", recompute);
+
+		return () => {
+			window.removeEventListener("scroll", recompute, true);
+			window.removeEventListener("resize", recompute);
 		};
 	}, [open]);
 
@@ -182,6 +251,8 @@ export function useCombobox({
 			}
 			case "Escape":
 				event.preventDefault();
+				// Keep the Escape from also closing an ancestor such as a Dialog.
+				event.stopPropagation();
 				close();
 				break;
 			case "Tab":
@@ -193,12 +264,15 @@ export function useCombobox({
 	return {
 		open,
 		activeIndex,
-		rootRef,
+		triggerRef,
+		panelRef,
+		panelStyle,
 		searchRef,
 		openDropdown,
 		close,
 		toggle,
 		selectOption,
+		handleOptionHover,
 		handleTriggerKeyDown,
 		handleSearchKeyDown,
 	};

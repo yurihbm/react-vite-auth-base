@@ -101,6 +101,43 @@ describe("OptionList", () => {
 		expect(onSelect).not.toHaveBeenCalled();
 	});
 
+	test("calls onOptionHover with the option's index on mouse enter", () => {
+		const onOptionHover = vi.fn();
+
+		const { getByText } = render(
+			<OptionList
+				options={OPTIONS}
+				activeIndex={-1}
+				getIsSelected={() => false}
+				onSelect={() => {}}
+				onOptionHover={onOptionHover}
+			/>,
+		);
+
+		fireEvent.mouseEnter(getByText("Banana"));
+
+		expect(onOptionHover).toHaveBeenCalledWith(1);
+	});
+
+	test("does not reserve message space in the multi mode checkboxes", () => {
+		const { container } = render(
+			<OptionList
+				multi
+				options={OPTIONS}
+				activeIndex={-1}
+				getIsSelected={() => false}
+				onSelect={() => {}}
+			/>,
+		);
+
+		const slots = container.querySelectorAll('[role="option"] p');
+
+		expect(slots.length).toBeGreaterThan(0);
+		for (const slot of slots) {
+			expect(slot.className).toContain("hidden");
+		}
+	});
+
 	test("renders checkboxes in multi mode", () => {
 		const { container } = render(
 			<OptionList

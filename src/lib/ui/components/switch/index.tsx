@@ -85,17 +85,16 @@ export function Switch({
 					</label>
 				)}
 			</div>
-			{message && (
-				<p
-					id={messageId}
-					className={switchMessage({
-						isError,
-						className: classNames?.switchMessage,
-					})}
-				>
-					{message}
-				</p>
-			)}
+			<p
+				id={messageId}
+				aria-hidden={message ? false : true}
+				className={switchMessage({
+					isError,
+					className: classNames?.switchMessage,
+				})}
+			>
+				{message}
+			</p>
 		</div>
 	);
 }

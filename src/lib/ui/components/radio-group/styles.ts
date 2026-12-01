@@ -4,8 +4,9 @@ import { tv } from "tailwind-variants";
 
 const styles = tv({
 	slots: {
-		root: ["m-0 border-0 p-0"],
+		root: ["m-0 flex flex-col gap-1 border-0 p-0"],
 		legend: ["mb-1 text-sm font-medium text-foreground"],
+		items: [],
 		item: ["group flex items-center gap-2"],
 		inputWrapper: [
 			"relative flex min-h-11 min-w-11 shrink-0 items-center justify-center",
@@ -54,10 +55,10 @@ const styles = tv({
 		},
 		orientation: {
 			vertical: {
-				root: "flex flex-col gap-2",
+				items: "flex flex-col gap-2",
 			},
 			horizontal: {
-				root: "flex flex-row flex-wrap gap-4",
+				items: "flex flex-row flex-wrap gap-4",
 			},
 		},
 	},

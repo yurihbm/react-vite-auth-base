@@ -1,6 +1,12 @@
 import type { SelectOption } from "@lib/ui/components/option-list/types";
 
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import {
+	act,
+	cleanup,
+	fireEvent,
+	render,
+	renderHook,
+} from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { useCombobox } from ".";
@@ -9,6 +15,11 @@ const OPTIONS: SelectOption[] = [
 	{ label: "Apple", value: "apple" },
 	{ label: "Banana", value: "banana" },
 	{ label: "Cherry", value: "cherry" },
+];
+
+const OPTIONS_WITH_DISABLED: SelectOption[] = [
+	...OPTIONS,
+	{ label: "Date", value: "date", disabled: true },
 ];
 
 interface HarnessProps {
@@ -29,9 +40,12 @@ export function Harness({
 	const {
 		open,
 		activeIndex,
-		rootRef,
+		triggerRef,
+		panelRef,
+		panelStyle,
 		searchRef,
 		openDropdown,
+		handleOptionHover,
 		handleTriggerKeyDown,
 		handleSearchKeyDown,
 		selectOption,
@@ -45,14 +59,16 @@ export function Harness({
 
 	return (
 		<>
-			<div ref={rootRef}>
-				<button
-					type="button"
-					onClick={openDropdown}
-					onKeyDown={handleTriggerKeyDown}
-				>
-					Open
-				</button>
+			<button
+				ref={triggerRef}
+				type="button"
+				onClick={openDropdown}
+				onKeyDown={handleTriggerKeyDown}
+			>
+				Open
+			</button>
+			{/* Rendered outside the trigger's subtree, like the portaled panel. */}
+			<div ref={panelRef} aria-label="Panel" style={panelStyle}>
 				<input
 					ref={searchRef}
 					aria-label="Search"
@@ -61,6 +77,13 @@ export function Harness({
 				<button type="button" onClick={() => selectOption(options[0])}>
 					Pick first
 				</button>
+				{options.map((option, index) => (
+					<div
+						key={option.value}
+						aria-label={option.label}
+						onMouseEnter={() => handleOptionHover(index)}
+					/>
+				))}
 			</div>
 			<button type="button">Outside</button>
 			<output aria-label="active">{activeIndex}</output>
@@ -249,5 +272,73 @@ describe("useCombobox", () => {
 
 		rerender(<Harness options={[]} />);
 		expect(getByLabelText("active").textContent).toBe("-1");
+	});
+
+	test("hovering an option moves the active index to it", () => {
+		const { getByText, getByLabelText } = render(<Harness options={OPTIONS} />);
+
+		fireEvent.click(getByText("Open"));
+		fireEvent.mouseEnter(getByLabelText("Banana"));
+
+		expect(getByLabelText("active").textContent).toBe("1");
+	});
+
+	test("hovering a disabled option does not move the active index", () => {
+		const { getByText, getByLabelText } = render(
+			<Harness options={OPTIONS_WITH_DISABLED} />,
+		);
+
+		fireEvent.click(getByText("Open"));
+		fireEvent.mouseEnter(getByLabelText("Date"));
+
+		expect(getByLabelText("active").textContent).toBe("0");
+	});
+
+	test("anchors the panel to the trigger with a fixed position", () => {
+		const { getByText, getByLabelText } = render(<Harness options={OPTIONS} />);
+
+		fireEvent.click(getByText("Open"));
+
+		expect(getByLabelText("Panel").style.position).toBe("fixed");
+	});
+
+	test("Escape closes without bubbling to an ancestor (e.g. a Dialog)", () => {
+		const onAncestorKeyDown = vi.fn();
+		const { getByText, getByLabelText } = render(
+			<div onKeyDown={onAncestorKeyDown}>
+				<Harness options={OPTIONS} />
+			</div>,
+		);
+
+		fireEvent.click(getByText("Open"));
+		fireEvent.keyDown(getByLabelText("Search"), { key: "Escape" });
+
+		expect(getByLabelText("open").textContent).toBe("false");
+		expect(onAncestorKeyDown).not.toHaveBeenCalled();
+	});
+
+	test("closing restores focus to the trigger", () => {
+		const { getByText, getByLabelText } = render(<Harness options={OPTIONS} />);
+
+		fireEvent.click(getByText("Open"));
+		fireEvent.keyDown(getByLabelText("Search"), { key: "Escape" });
+
+		expect(document.activeElement).toBe(getByText("Open"));
+	});
+
+	test("opens without a mounted trigger, leaving the panel position unset", () => {
+		const { result } = renderHook(() =>
+			useCombobox({
+				options: OPTIONS,
+				onSelect: () => {},
+				closeOnSelect: true,
+				onQueryReset: () => {},
+			}),
+		);
+
+		act(() => result.current.openDropdown());
+
+		expect(result.current.open).toBe(true);
+		expect(result.current.panelStyle).toEqual({});
 	});
 });

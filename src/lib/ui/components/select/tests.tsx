@@ -85,6 +85,55 @@ describe("Select", () => {
 			expect(getByText("Apple")).not.toBeNull();
 		});
 
+		test("renders the panel in a portal outside the component root", () => {
+			const { container, getByRole } = render(
+				<Select options={FRUITS} value={null} onChange={() => {}} />,
+			);
+
+			fireEvent.click(getByRole("combobox"));
+
+			expect(container.contains(getByRole("listbox"))).toBe(false);
+			expect(document.body.contains(getByRole("listbox"))).toBe(true);
+		});
+
+		test("stays open when clicking inside the portaled panel", () => {
+			const { getByRole } = render(
+				<Select options={FRUITS} value={null} onChange={() => {}} />,
+			);
+
+			fireEvent.click(getByRole("combobox"));
+			fireEvent.pointerDown(getByRole("textbox"));
+
+			expect(getByRole("listbox")).not.toBeNull();
+		});
+
+		test("describes the trigger with the message", () => {
+			const { getByRole, getByText } = render(
+				<Select
+					options={FRUITS}
+					value={null}
+					onChange={() => {}}
+					message="Pick one"
+				/>,
+			);
+
+			const describedBy =
+				getByRole("combobox").getAttribute("aria-describedby");
+
+			expect(describedBy).toBe(getByText("Pick one").id);
+		});
+
+		test("reserves the message space, hidden from assistive technology, when there is no message", () => {
+			const { container, getByRole } = render(
+				<Select options={FRUITS} value={null} onChange={() => {}} />,
+			);
+
+			const slot = container.querySelector("p");
+
+			expect(slot?.getAttribute("aria-hidden")).toBe("true");
+			expect(getByRole("combobox").getAttribute("aria-describedby")).toBeNull();
+		});
+
 		test("selects an option and closes", () => {
 			const onChange = vi.fn();
 

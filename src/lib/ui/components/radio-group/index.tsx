@@ -48,6 +48,7 @@ export function RadioGroup({
 	const {
 		root,
 		legend,
+		items: itemsSlot,
 		item,
 		inputWrapper,
 		nativeInput,
@@ -69,50 +70,56 @@ export function RadioGroup({
 					{label}
 				</legend>
 			)}
-			{items.map((option, index) => {
-				const inputId = `${baseId}-${index}`;
+			<div className={itemsSlot({ className: classNames?.items })}>
+				{items.map((option, index) => {
+					const inputId = `${baseId}-${index}`;
 
-				return (
-					<div
-						key={option.value}
-						className={item({ className: classNames?.item })}
-					>
-						<span
-							className={inputWrapper({ className: classNames?.inputWrapper })}
+					return (
+						<div
+							key={option.value}
+							className={item({ className: classNames?.item })}
 						>
-							<input
-								id={inputId}
-								type="radio"
-								name={name}
-								value={option.value}
-								checked={activeValue === option.value}
-								disabled={option.disabled}
-								aria-invalid={isError ? "true" : "false"}
-								onChange={() => {
-									if (!isControlled) {
-										setInternalValue(option.value);
-									}
-
-									onChange?.(option.value);
-								}}
-								className={nativeInput({ className: classNames?.nativeInput })}
-							/>
 							<span
-								aria-hidden="true"
-								className={indicator({ className: classNames?.indicator })}
+								className={inputWrapper({
+									className: classNames?.inputWrapper,
+								})}
 							>
-								<span className={dot({ className: classNames?.dot })} />
+								<input
+									id={inputId}
+									type="radio"
+									name={name}
+									value={option.value}
+									checked={activeValue === option.value}
+									disabled={option.disabled}
+									aria-invalid={isError ? "true" : "false"}
+									onChange={() => {
+										if (!isControlled) {
+											setInternalValue(option.value);
+										}
+
+										onChange?.(option.value);
+									}}
+									className={nativeInput({
+										className: classNames?.nativeInput,
+									})}
+								/>
+								<span
+									aria-hidden="true"
+									className={indicator({ className: classNames?.indicator })}
+								>
+									<span className={dot({ className: classNames?.dot })} />
+								</span>
 							</span>
-						</span>
-						<label
-							htmlFor={inputId}
-							className={labelText({ className: classNames?.labelText })}
-						>
-							{option.label}
-						</label>
-					</div>
-				);
-			})}
+							<label
+								htmlFor={inputId}
+								className={labelText({ className: classNames?.labelText })}
+							>
+								{option.label}
+							</label>
+						</div>
+					);
+				})}
+			</div>
 			<p
 				id={messageId}
 				aria-hidden={!message}

@@ -91,4 +91,15 @@ describe("Switch", () => {
 
 		expect(getByText("Experimental feature")).toBeTruthy();
 	});
+
+	test("reserves the message space, hidden from assistive technology, when there is no message", () => {
+		const { container, getByLabelText } = render(<Switch label="Feature" />);
+
+		expect(container.querySelector("p")?.getAttribute("aria-hidden")).toBe(
+			"true",
+		);
+		expect(
+			getByLabelText("Feature").getAttribute("aria-describedby"),
+		).toBeNull();
+	});
 });
