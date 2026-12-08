@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, onTestFinished, test } from "vitest";
 
 import { getTabbableElements } from ".";
 
@@ -147,5 +147,26 @@ describe("getTabbableElements", () => {
 
 	test("returns an empty list when nothing is tabbable", () => {
 		expect(getTabbableElements(setup("<p>text</p>"))).toEqual([]);
+	});
+
+	test("falls back to computed styles when checkVisibility is missing", () => {
+		const original = Object.getOwnPropertyDescriptor(
+			Element.prototype,
+			"checkVisibility",
+		) as PropertyDescriptor;
+		Object.defineProperty(Element.prototype, "checkVisibility", {
+			value: undefined,
+			configurable: true,
+		});
+		onTestFinished(() => {
+			Object.defineProperty(Element.prototype, "checkVisibility", original);
+		});
+		const root = setup(`
+			<button id="a" style="display: none">a</button>
+			<div style="display: none"><button id="b">b</button></div>
+			<button id="c">c</button>
+		`);
+
+		expect(ids(getTabbableElements(root))).toEqual(["c"]);
 	});
 });
