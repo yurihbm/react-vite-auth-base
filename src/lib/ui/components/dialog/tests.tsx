@@ -400,8 +400,21 @@ describe("Dialog", () => {
 		expect(document.activeElement).toBe(getByLabelText("Name"));
 	});
 
-	test("restores focus to the opener when closed", () => {
+	test("marks the overlay with data-dialog-overlay", () => {
+		const { getByRole } = render(
+			<Dialog open onClose={() => {}} title="Overlay">
+				Body
+			</Dialog>,
+		);
+
+		const overlay = getByRole("dialog").parentElement as HTMLElement;
+
+		expect(overlay.hasAttribute("data-dialog-overlay")).toBe(true);
+	});
+
+	test("restores focus to the opener and never touches body overflow", () => {
 		vi.useFakeTimers();
+		document.body.style.overflow = "";
 
 		function Wrapper() {
 			const [open, setOpen] = useState(false);
@@ -426,8 +439,11 @@ describe("Dialog", () => {
 		act(() => {
 			vi.advanceTimersByTime(0);
 		});
+		expect(document.body.style.overflow).toBe("");
+
 		fireEvent.click(getByLabelText("Close"));
 
 		expect(document.activeElement).toBe(opener);
+		expect(document.body.style.overflow).toBe("");
 	});
 });

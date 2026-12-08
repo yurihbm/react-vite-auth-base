@@ -52,8 +52,9 @@ function getExitAnimationDuration() {
 
 /**
  * A modal dialog rendered in a portal. Traps focus while open, restores focus
- * to the previously focused element on close, locks body scroll, and closes on
- * Escape or backdrop click.
+ * to the previously focused element on close, and closes on Escape or backdrop
+ * click. While an overlay is mounted, `main.css` locks page scroll through
+ * `html:has([data-dialog-overlay])`.
  */
 export function Dialog({
 	open,
@@ -110,9 +111,6 @@ export function Dialog({
 
 		previouslyFocusedRef.current = document.activeElement as HTMLElement | null;
 
-		const { overflow } = document.body.style;
-		document.body.style.overflow = "hidden";
-
 		// Move focus into the dialog once mounted.
 		const focusTimer = window.setTimeout(() => {
 			const panelElement = panelRef.current;
@@ -124,7 +122,6 @@ export function Dialog({
 
 		return () => {
 			window.clearTimeout(focusTimer);
-			document.body.style.overflow = overflow;
 			previouslyFocusedRef.current?.focus?.();
 		};
 	}, [open]);
@@ -174,6 +171,7 @@ export function Dialog({
 	return (
 		<Portal>
 			<div
+				data-dialog-overlay=""
 				className={overlay({
 					className: classNames?.overlay,
 				})}
