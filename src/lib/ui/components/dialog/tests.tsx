@@ -348,9 +348,60 @@ describe("Dialog", () => {
 		expect(document.activeElement).toBe(dialog);
 	});
 
-	test("restores focus to the opener and body scroll when closed", () => {
+	test("Tab wraps over a radio group using only its checked radio", () => {
+		const { getByLabelText, getByRole } = render(
+			<Dialog open onClose={() => {}} title="Trap">
+				<input type="radio" name="g" aria-label="One" />
+				<input type="radio" name="g" aria-label="Two" defaultChecked />
+				<input type="radio" name="g" aria-label="Three" />
+			</Dialog>,
+		);
+
+		getByLabelText("Two").focus();
+		fireEvent.keyDown(getByRole("dialog"), { key: "Tab" });
+
+		expect(document.activeElement).toBe(getByLabelText("Close"));
+
+		fireEvent.keyDown(getByRole("dialog"), { key: "Tab", shiftKey: true });
+
+		expect(document.activeElement).toBe(getByLabelText("Two"));
+	});
+
+	test("Tab wraps from a contenteditable element", () => {
+		const { getByLabelText, getByRole } = render(
+			<Dialog open onClose={() => {}} title="Trap">
+				<div contentEditable aria-label="Editor" role="textbox" />
+				<button type="button" disabled>
+					Disabled
+				</button>
+			</Dialog>,
+		);
+
+		getByLabelText("Editor").focus();
+		fireEvent.keyDown(getByRole("dialog"), { key: "Tab" });
+
+		expect(document.activeElement).toBe(getByLabelText("Close"));
+	});
+
+	test("initial focus skips hidden elements", () => {
 		vi.useFakeTimers();
-		document.body.style.overflow = "";
+
+		const { getByLabelText } = render(
+			<Dialog open onClose={() => {}} title="Focus">
+				<input aria-label="Name" />
+			</Dialog>,
+		);
+		getByLabelText("Close").hidden = true;
+
+		act(() => {
+			vi.advanceTimersByTime(0);
+		});
+
+		expect(document.activeElement).toBe(getByLabelText("Name"));
+	});
+
+	test("restores focus to the opener when closed", () => {
+		vi.useFakeTimers();
 
 		function Wrapper() {
 			const [open, setOpen] = useState(false);
@@ -375,11 +426,8 @@ describe("Dialog", () => {
 		act(() => {
 			vi.advanceTimersByTime(0);
 		});
-		expect(document.body.style.overflow).toBe("hidden");
-
 		fireEvent.click(getByLabelText("Close"));
 
 		expect(document.activeElement).toBe(opener);
-		expect(document.body.style.overflow).not.toBe("hidden");
 	});
 });

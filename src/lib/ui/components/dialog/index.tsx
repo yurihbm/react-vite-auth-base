@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { Portal } from "@lib/ui/components/portal";
 import { useDialogStack } from "@lib/ui/hooks/use-dialog-stack";
+import { getTabbableElements } from "@lib/ui/utils/get-tabbable-elements";
 
 import {
 	body,
@@ -33,15 +34,6 @@ export interface DialogProps extends DialogVariants {
 	closeLabel?: string;
 	classNames?: DialogStyles;
 }
-
-const FOCUSABLE_SELECTOR = [
-	"a[href]",
-	"button:not([disabled])",
-	"textarea:not([disabled])",
-	"input:not([disabled])",
-	"select:not([disabled])",
-	'[tabindex]:not([tabindex="-1"])',
-].join(",");
 
 /** Base overlay z-index; each stacked dialog adds a step above the last. */
 const Z_INDEX_BASE = 50;
@@ -123,9 +115,10 @@ export function Dialog({
 
 		// Move focus into the dialog once mounted.
 		const focusTimer = window.setTimeout(() => {
-			const target =
-				panelRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ??
-				panelRef.current;
+			const panelElement = panelRef.current;
+			const target = panelElement
+				? (getTabbableElements(panelElement)[0] ?? panelElement)
+				: null;
 			target?.focus();
 		}, 0);
 
@@ -151,9 +144,7 @@ export function Dialog({
 			return;
 		}
 
-		const focusable = Array.from(
-			panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-		);
+		const focusable = getTabbableElements(panelRef.current);
 
 		if (focusable.length === 0) {
 			event.preventDefault();
