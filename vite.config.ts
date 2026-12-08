@@ -194,10 +194,10 @@ export default defineConfig({
 			// when a run beats them, so commit the updated values.
 			thresholds: {
 				autoUpdate: true,
-				statements: 98.17,
-				branches: 92.14,
-				functions: 98.23,
-				lines: 98.43,
+				statements: 98.19,
+				branches: 92.25,
+				functions: 98.26,
+				lines: 98.45,
 			},
 			exclude: [
 				// Storybook folder
