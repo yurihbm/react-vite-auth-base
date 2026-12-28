@@ -174,6 +174,61 @@ Page conventions:
 - API errors are shown with `useApiErrorMessage(error)` (the `errors`
   namespace), not `error.message`.
 
+## Design files
+
+Two [OpenPencil](https://openpencil.dev) files live in `design/`. The code stays
+the source of truth: `src/main.css` for the tokens and the components for
+behavior.
+
+- `design/design-system.fig` is a snapshot of the `src/lib/ui` library. It is
+  published as the component library **Auth Base Design System**
+  (`auth-base-ds`).
+- `design/app.fig` replicates the app screens (dark theme, English, 1280px wide)
+  and uses that library, linked by the relative path `design-system.fig`. Keep
+  both files in the same folder.
+
+In `app.fig`, buttons, inputs, selects, badges, avatar, alert, divider, nav
+links, dialog and dropdown items are library instances, and colors are bound to
+library variables (except the white pie slice borders). The app navbar, footer, OAuth buttons and home shortcuts are
+local components (page `App components`). Tables, sections, page headers,
+description lists, auth cards and charts are plain layers, so library changes do
+not reach them.
+
+### Updating them
+
+- Nothing syncs with the code. When you change a token, a component or a variant,
+  update `design-system.fig`; when a screen changes, update `app.fig`.
+- A library change reaches `app.fig` only after you publish the library again:
+
+  ```bash
+  pnpm dlx @open-pencil/cli libraries publish docs/design/design-system.fig \
+    --id auth-base-ds --name "Auth Base Design System"
+  ```
+
+  `app.fig` stays on the revision it was built with until you accept the library
+  update in OpenPencil. Commit both files together.
+
+- `app.fig` only holds the variables it has used. If a color you expect is
+  missing, take it from the library instead of typing its hex value.
+- Tokens follow the Tailwind names used in the code:
+
+  | In the code                   | In the design files                           |
+  | ----------------------------- | --------------------------------------------- |
+  | Colors (`bg-surface`, ...)    | `Theme` variables (Dark by default, Light)    |
+  | `rounded-control`, `-surface` | `Shape` variables                             |
+  | `p-4`, `gap-2`, `py-1.5`      | `Spacing` variables (`spacing-4`, `-1_5`)     |
+  | `text-sm`, ...                | `Typography` variables (size and line height) |
+  | `shadow-raised`, `-overlay`   | Effect styles of the same name                |
+
+  Variable names cannot hold a dot, so half steps use `_`. `Spacing` only has the
+  steps in use: add one when you need another. Font weights and widths and
+  heights are fixed values.
+
+- Git treats `.fig` files as binary: changes cannot be reviewed as a diff or
+  merged, so avoid editing them on parallel branches.
+- A view mode switched on a frame is saved with the file. Set it back before
+  committing.
+
 # Part 2: Identity (replace per project)
 
 Everything below describes the template's current defaults. A fork should
@@ -227,6 +282,8 @@ Edit these places:
 - Brand text: the `brand` prop of `Navbar` in `src/routes/__root.tsx`, the
   `<title>` in `index.html` and the locale files in `public/locales`.
   `pnpm rename` covers the title, package name and PWA names.
+- `docs/design/design-system.fig`: the `Theme` and `Shape` variables and the title on the `Cover`
+  page, or delete the file if the project does not use it.
 
 After changing colors, redo these checks in **both themes**:
 

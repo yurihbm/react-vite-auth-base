@@ -21,7 +21,7 @@ testability, and incremental feature growth (especially with
 Primary references:
 
 - `README.md`
-- `DESIGN.md`
+- `docs/DESIGN.md`
 - `package.json`
 - `oxlint.config.ts`
 - `oxfmt.config.ts`
@@ -133,7 +133,7 @@ follows the same components/hooks/utils layout):
 
 ## UI composition and design tokens
 
-Full reference, rationale and identity: `DESIGN.md`. Tokens live in
+Full reference, rationale and identity: `docs/DESIGN.md`. Tokens live in
 `src/main.css`.
 
 - Use semantic tokens and the generated utilities only (`bg-surface`,
@@ -158,6 +158,8 @@ Full reference, rationale and identity: `DESIGN.md`. Tokens live in
   `Dialog`; cursor lists use the "Load more" pattern (`UsersList`,
   `AuditLogsList`).
 - Targets: at least 24px for links and small buttons, 44px for icon buttons.
+- When you change a `src/lib/ui` component or a token in `src/main.css`, tell
+  the user that `docs/design/design-system.fig` may now be out of date; do not edit it unasked.
 
 ## Formatting, imports, and style conventions
 
