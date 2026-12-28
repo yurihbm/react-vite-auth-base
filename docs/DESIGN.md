@@ -176,7 +176,7 @@ Page conventions:
 
 ## Design file
 
-`design.fig` is a snapshot of the `src/lib/ui` library, editable in
+`design/design-system.fig` is a snapshot of the `src/lib/ui` library, editable in
 [OpenPencil](https://openpencil.dev). The code stays the source of truth:
 `src/main.css` for the tokens and the components for behavior.
 
@@ -243,7 +243,7 @@ Edit these places:
 - Brand text: the `brand` prop of `Navbar` in `src/routes/__root.tsx`, the
   `<title>` in `index.html` and the locale files in `public/locales`.
   `pnpm rename` covers the title, package name and PWA names.
-- `design.fig`: the `Theme` and `Shape` variables and the title on the `Cover`
+- `docs/design/design-system.fig`: the `Theme` and `Shape` variables and the title on the `Cover`
   page, or delete the file if the project does not use it.
 
 After changing colors, redo these checks in **both themes**:
