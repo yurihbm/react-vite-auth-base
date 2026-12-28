@@ -93,7 +93,7 @@ paginated lists use a "Load more" pattern. The full reference (tokens, conventio
 
 [`docs/design/design-system.fig`](docs/design/design-system.fig) has the same tokens and components as a design file
 for [OpenPencil](https://openpencil.dev). It is a manual snapshot, not synced
-with the code; see "Design file" in `docs/DESIGN.md`.
+with the code; see "Design files" in `docs/DESIGN.md`.
 
 ## 🚀 Getting Started
 
