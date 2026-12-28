@@ -5,6 +5,7 @@ import {
 	cleanup,
 	fireEvent,
 	render,
+	renderHook,
 	screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -92,6 +93,18 @@ async function submit(code = "123456") {
 		);
 	});
 }
+
+describe("useStepUp", () => {
+	test("throws outside a StepUpProvider", () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+
+		expect(() => renderHook(() => useStepUp())).toThrow(
+			"useStepUp must be used within a StepUpProvider.",
+		);
+
+		vi.restoreAllMocks();
+	});
+});
 
 describe("StepUpProvider", () => {
 	const router = { state: {}, navigate: vi.fn() };

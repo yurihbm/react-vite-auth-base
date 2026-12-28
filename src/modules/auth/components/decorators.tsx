@@ -5,23 +5,31 @@ import {
 	createMemoryHistory,
 	createRootRoute,
 	createRouter,
-	RouterProvider,
+	RouterContextProvider,
 } from "@tanstack/react-router";
 
+import { StepUpProvider } from "@modules/auth/providers/step-up";
+
 /**
- * Storybook decorator that provides the query client and router the auth forms
- * need, without touching the network until a form is submitted.
+ * Storybook decorator that provides the query client, router and step-up the
+ * auth forms need, without touching the network until a form is submitted.
  */
 export const withAuthProviders: Decorator = (Story) => {
 	const queryClient = new QueryClient();
+	// Not `RouterProvider`: it renders the story later, possibly after its test is
+	// over, and its error boundary hides render errors from the test run.
 	const router = createRouter({
-		routeTree: createRootRoute({ component: Story }),
+		routeTree: createRootRoute(),
 		history: createMemoryHistory(),
 	});
 
 	return (
 		<QueryClientProvider client={queryClient}>
-			<RouterProvider router={router} />
+			<RouterContextProvider router={router}>
+				<StepUpProvider>
+					<Story />
+				</StepUpProvider>
+			</RouterContextProvider>
 		</QueryClientProvider>
 	);
 };
