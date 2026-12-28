@@ -89,6 +89,8 @@ export default defineConfig({
 		tailwindcss(),
 		babel({ presets: [reactCompilerPreset()] }),
 		VitePWA({
+			// Tests need no service worker, and generating one logs a glob warning.
+			disable: !!process.env.VITEST,
 			registerType: "autoUpdate",
 			manifest: {
 				id: "/",
