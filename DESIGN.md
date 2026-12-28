@@ -174,6 +174,22 @@ Page conventions:
 - API errors are shown with `useApiErrorMessage(error)` (the `errors`
   namespace), not `error.message`.
 
+## Design file
+
+`design.fig` is a snapshot of the `src/lib/ui` library, editable in
+[OpenPencil](https://openpencil.dev). The code stays the source of truth:
+`src/main.css` for the tokens and the components for behavior.
+
+- Color tokens are the `Theme` variables (Dark by default, plus Light) and
+  radii are the `Shape` variables. Spacing, type sizes and shadows are fixed
+  values.
+- It does not sync with the code. When you change a token, a component or a
+  variant, update the file too.
+- Git treats it as binary: changes cannot be reviewed as a diff or merged, so
+  avoid editing it on parallel branches.
+- A view mode switched on a frame is saved with the file. Set it back before
+  committing.
+
 # Part 2: Identity (replace per project)
 
 Everything below describes the template's current defaults. A fork should
@@ -227,6 +243,8 @@ Edit these places:
 - Brand text: the `brand` prop of `Navbar` in `src/routes/__root.tsx`, the
   `<title>` in `index.html` and the locale files in `public/locales`.
   `pnpm rename` covers the title, package name and PWA names.
+- `design.fig`: the `Theme` and `Shape` variables and the title on the `Cover`
+  page, or delete the file if the project does not use it.
 
 After changing colors, redo these checks in **both themes**:
 

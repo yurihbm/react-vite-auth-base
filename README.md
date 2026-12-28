@@ -90,6 +90,10 @@ Every page renders one `h1` through `PageHeader` inside a `Container` (or
 paginated lists use a "Load more" pattern. The full reference (tokens, conventions, identity and rebranding guide) is in
 [`DESIGN.md`](DESIGN.md).
 
+[`design.fig`](design.fig) has the same tokens and components as a design file
+for [OpenPencil](https://openpencil.dev). It is a manual snapshot, not synced
+with the code; see "Design file" in `DESIGN.md`.
+
 ## 🚀 Getting Started
 
 ### Prerequisites

@@ -158,6 +158,8 @@ Full reference, rationale and identity: `DESIGN.md`. Tokens live in
   `Dialog`; cursor lists use the "Load more" pattern (`UsersList`,
   `AuditLogsList`).
 - Targets: at least 24px for links and small buttons, 44px for icon buttons.
+- When you change a `src/lib/ui` component or a token in `src/main.css`, tell
+  the user that `design.fig` may now be out of date; do not edit it unasked.
 
 ## Formatting, imports, and style conventions
 
