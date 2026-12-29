@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { DialogProps } from ".";
 
 import { useState } from "react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { Button } from "@lib/ui/components/button";
 
@@ -99,5 +100,54 @@ export const Stacked: DialogStory = {
 				</Dialog>
 			</>
 		);
+	},
+};
+
+export const LocksScrollWithoutLayoutShift: DialogStory = {
+	render: function Render(args) {
+		const [open, setOpen] = useState(false);
+
+		return (
+			<>
+				<div style={{ height: "300vh" }} />
+				<div style={{ position: "fixed", top: 16, left: 16 }}>
+					<Button onClick={() => setOpen(true)}>Open dialog</Button>
+				</div>
+				<Dialog
+					{...args}
+					open={open}
+					onClose={() => setOpen(false)}
+					title="Scroll lock"
+					description="The page behind keeps its width and position."
+				>
+					<p className="text-sm text-foreground-muted">Body</p>
+				</Dialog>
+			</>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const root = document.documentElement;
+		const canvas = within(canvasElement);
+
+		window.scrollTo(0, 120);
+		const widthBefore = root.clientWidth;
+		const scrollBefore = window.scrollY;
+
+		await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+		await waitFor(() =>
+			expect(document.querySelector("[data-dialog-overlay]")).not.toBeNull(),
+		);
+
+		expect(getComputedStyle(root).overflow).toBe("hidden");
+		expect(root.clientWidth).toBe(widthBefore);
+		expect(window.scrollY).toBe(scrollBefore);
+
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() =>
+			expect(document.querySelector("[data-dialog-overlay]")).toBeNull(),
+		);
+
+		expect(root.clientWidth).toBe(widthBefore);
+		expect(getComputedStyle(root).overflow).not.toBe("hidden");
 	},
 };

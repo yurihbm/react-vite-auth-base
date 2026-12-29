@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { Portal } from "@lib/ui/components/portal";
 import { useDialogStack } from "@lib/ui/hooks/use-dialog-stack";
+import { getTabbableElements } from "@lib/ui/utils/get-tabbable-elements";
 
 import {
 	body,
@@ -34,15 +35,6 @@ export interface DialogProps extends DialogVariants {
 	classNames?: DialogStyles;
 }
 
-const FOCUSABLE_SELECTOR = [
-	"a[href]",
-	"button:not([disabled])",
-	"textarea:not([disabled])",
-	"input:not([disabled])",
-	"select:not([disabled])",
-	'[tabindex]:not([tabindex="-1"])',
-].join(",");
-
 /** Base overlay z-index; each stacked dialog adds a step above the last. */
 const Z_INDEX_BASE = 50;
 const Z_INDEX_STEP = 10;
@@ -60,8 +52,9 @@ function getExitAnimationDuration() {
 
 /**
  * A modal dialog rendered in a portal. Traps focus while open, restores focus
- * to the previously focused element on close, locks body scroll, and closes on
- * Escape or backdrop click.
+ * to the previously focused element on close, and closes on Escape or backdrop
+ * click. While an overlay is mounted, `main.css` locks page scroll through
+ * `html:has([data-dialog-overlay])`.
  */
 export function Dialog({
 	open,
@@ -118,20 +111,17 @@ export function Dialog({
 
 		previouslyFocusedRef.current = document.activeElement as HTMLElement | null;
 
-		const { overflow } = document.body.style;
-		document.body.style.overflow = "hidden";
-
 		// Move focus into the dialog once mounted.
 		const focusTimer = window.setTimeout(() => {
-			const target =
-				panelRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ??
-				panelRef.current;
+			const panelElement = panelRef.current;
+			const target = panelElement
+				? (getTabbableElements(panelElement)[0] ?? panelElement)
+				: null;
 			target?.focus();
 		}, 0);
 
 		return () => {
 			window.clearTimeout(focusTimer);
-			document.body.style.overflow = overflow;
 			previouslyFocusedRef.current?.focus?.();
 		};
 	}, [open]);
@@ -151,9 +141,7 @@ export function Dialog({
 			return;
 		}
 
-		const focusable = Array.from(
-			panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-		);
+		const focusable = getTabbableElements(panelRef.current);
 
 		if (focusable.length === 0) {
 			event.preventDefault();
@@ -183,6 +171,7 @@ export function Dialog({
 	return (
 		<Portal>
 			<div
+				data-dialog-overlay=""
 				className={overlay({
 					className: classNames?.overlay,
 				})}

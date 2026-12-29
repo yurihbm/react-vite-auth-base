@@ -61,6 +61,13 @@
 	}
 }
 
+/* Lock page scroll while a dialog overlay is mounted (exit animation included).
+   The gutter is reserved as overflow turns hidden, so content does not jump. */
+html:has([data-dialog-overlay]) {
+	overflow: hidden;
+	scrollbar-gutter: stable;
+}
+
 @theme inline {
 	/* Foundation */
 	--color-background: var(--theme-background);
